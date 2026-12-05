@@ -1,3 +1,4 @@
+
 *,
 *::before,
 *::after {
@@ -56,8 +57,8 @@ body {
 /* Chord image */
 #chordImage {
     width: 100%;
-    max-width: 90vw;      /* phone friendly */
-    max-height: 30vh;     /* responsive height */
+    max-width: 90vw;
+    max-height: 30vh;
     object-fit: contain;
 }
 
@@ -113,15 +114,18 @@ body.paused {
 .sidebar {
     position: fixed;
     top: 0;
+    bottom: 0;
     left: 0;
-    right: auto;
 
     width: 260px;
-    height: 100vh;
 
     background: #ffffff;
     border-right: 1px solid #ddd;
     padding: 1rem;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
 
     transform: translateX(-100%);
     transition: transform 0.3s ease;
@@ -129,10 +133,17 @@ body.paused {
     z-index: 1000;
 }
 
+/* Force scrolling on the sidebar */
+#sidebar {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
 .sidebar.open {
     transform: translateX(0);
 }
 
+/* Sidebar toggle button */
 .sidebar-toggle {
     position: fixed;
     top: 1rem;

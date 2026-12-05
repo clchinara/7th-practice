@@ -20,13 +20,17 @@ const ROOT_OPTIONS = [
     { label: "B", values: ["B"] }
 ];
 
-const QUALITY_OPTIONS = ["maj7", "m7", "7"];
+const QUALITY_OPTIONS = ["maj7", "m7", "7", "m7(b5)", "dim7"];
 
 const INVERSION_OPTIONS = [
     { label: "root position", suffix: "root" },
     { label: "1st inversion", suffix: "1st" },
     { label: "2nd inversion", suffix: "2nd" },
-    { label: "3rd inversion", suffix: "3rd" }
+    { label: "3rd inversion", suffix: "3rd" },
+    { label: "root position (9th)", suffix: "root-9th" },
+    { label: "1st inversion (9th)", suffix: "1st-9th" },
+    { label: "2nd inversion (9th)", suffix: "2nd-9th" },
+    { label: "3rd inversion (9th)", suffix: "3rd-9th" },
 ];
 
 /* ------------------ RENDER SELECTORS ------------------ */
@@ -36,6 +40,10 @@ function renderSelectors() {
     const qualityContainer = document.getElementById("qualitySelectors");
     const inversionContainer = document.getElementById("inversionSelectors");
 
+    const majorContainer = document.getElementById("majorProgressionSelectors");
+    const minorContainer = document.getElementById("minorProgressionSelectors");
+
+    // Individual chord roots
     ROOT_OPTIONS.forEach((group, i) => {
         rootContainer.innerHTML += `
             <label>
@@ -45,6 +53,27 @@ function renderSelectors() {
         `;
     });
 
+    // Major progression keys
+    PROGRESSION_KEYS.forEach(key => {
+        majorContainer.innerHTML += `
+            <label>
+                <input type="checkbox" data-major-key="${key}" checked>
+                ${key}
+            </label><br>
+        `;
+    });
+
+    // Minor progression keys
+    PROGRESSION_KEYS.forEach(key => {
+        minorContainer.innerHTML += `
+            <label>
+                <input type="checkbox" data-minor-key="${key}" checked>
+                ${key}
+            </label><br>
+        `;
+    });
+
+    // Individual chord qualities
     QUALITY_OPTIONS.forEach(q => {
         qualityContainer.innerHTML += `
             <label>
@@ -54,10 +83,17 @@ function renderSelectors() {
         `;
     });
 
+    // Individual chord inversions
     INVERSION_OPTIONS.forEach(inv => {
+        const isChecked = [
+            "root", "2nd", "root-9th", "2nd-9th"
+        ].includes(inv.suffix);
+
         inversionContainer.innerHTML += `
             <label>
-                <input type="checkbox" data-inversion="${inv.suffix}" checked>
+                <input type="checkbox"
+                    data-inversion="${inv.suffix}"
+                    ${isChecked ? "checked" : ""}>
                 ${inv.label}
             </label><br>
         `;
@@ -81,6 +117,11 @@ function getSelectedQualities() {
 function getSelectedInversions() {
     return [...document.querySelectorAll("[data-inversion]:checked")]
         .map(cb => cb.dataset.inversion);
+}
+
+function getSelectedProgressionKeys(type) {
+    return [...document.querySelectorAll(`[data-${type}-key]:checked`)]
+        .map(cb => cb.dataset[`${type}Key`]);
 }
 
 /* ------------------ DATA ------------------ */
@@ -144,6 +185,61 @@ const ROOT_COLORS = {
 
     "B": "#8E44AD"
 };
+
+/* ------------------ PROGRESSION DATA ------------------ */
+
+const PROGRESSION_MAP = {
+    "C": {
+        major: ["Dm7", "G7", "Cmaj7"],
+        minor: ["Dm7(b5)", "G7", "Cm7"]
+    },
+    "Db": {
+        major: ["Ebm7", "Ab7", "Dbmaj7"],
+        minor: ["Ebm7(b5)", "Ab7", "Dbm7"]
+    },
+    "D": {
+        major: ["Em7", "A7", "Dmaj7"],
+        minor: ["Em7(b5)", "A7", "Dm7"]
+    },
+    "Eb": {
+        major: ["Fm7", "Bb7", "Ebmaj7"],
+        minor: ["Fm7(b5)", "Bb7", "Ebm7"]
+    },
+    "E": {
+        major: ["F#m7", "B7", "Emaj7"],
+        minor: ["F#m7(b5)", "B7", "Em7"]
+    },
+    "F": {
+        major: ["Gm7", "C7", "Fmaj7"],
+        minor: ["Gm7(b5)", "C7", "Fm7"]
+    },
+    "Gb": {
+        major: ["Abm7", "Db7", "Gbmaj7"],
+        minor: ["Abm7(b5)", "Db7", "Gbm7"]
+    },
+    "G": {
+        major: ["Am7", "D7", "Gmaj7"],
+        minor: ["Am7(b5)", "D7", "Gm7"]
+    },
+    "Ab": {
+        major: ["Bbm7", "Eb7", "Abmaj7"],
+        minor: ["Bbm7(b5)", "Eb7", "Abm7"]
+    },
+    "A": {
+        major: ["Bm7", "E7", "Amaj7"],
+        minor: ["Bm7(b5)", "E7", "Am7"]
+    },
+    "Bb": {
+        major: ["Cm7", "F7", "Bbmaj7"],
+        minor: ["Cm7(b5)", "F7", "Bbm7"]
+    },
+    "B": {
+        major: ["C#m7", "F#7", "Bmaj7"],
+        minor: ["C#m7(b5)", "F#7", "Bm7"]
+    }
+};
+
+const PROGRESSION_KEYS = Object.keys(PROGRESSION_MAP);
 
 /* ------------------ HELPERS ------------------ */
 
@@ -209,49 +305,105 @@ function generateChord() {
     };
 }
 
+/* ------------------ EXERCISE GENERATION ------------------ */
+
+function generateExercise() {
+    const roots = getSelectedRoots();
+    const qualities = getSelectedQualities();
+    const inversions = getSelectedInversions();
+
+    const majorKeys = getSelectedProgressionKeys("major");
+    const minorKeys = getSelectedProgressionKeys("minor");
+
+    const availableModes = [];
+
+    // Individual chord exercise is available
+    // only if all three selector categories have selections.
+    if (roots.length && qualities.length && inversions.length) {
+        availableModes.push("chord");
+    }
+
+    // Major progression exercise
+    if (majorKeys.length) {
+        availableModes.push("major");
+    }
+
+    // Minor progression exercise
+    if (minorKeys.length) {
+        availableModes.push("minor");
+    }
+
+    if (!availableModes.length) {
+        return null;
+    }
+
+    // First randomly select an exercise category.
+    const mode = choice(availableModes);
+
+    // Individual chord
+    if (mode === "chord") {
+        const data = generateChord();
+
+        return {
+            display: `${data.root}${data.quality}`,
+            subtitle: data.inversionLabel,
+            colorRoot: data.root
+        };
+    }
+
+    // Major or minor ii–V–I
+    const selectedKeys = mode === "major"
+        ? majorKeys
+        : minorKeys;
+
+    const key = choice(selectedKeys);
+    const progression = PROGRESSION_MAP[key][mode];
+
+    return {
+        display: progression.join(" – "),
+        subtitle: `${mode === "major" ? "Major" : "Minor"} ii–V–I · Key of ${key}`,
+        colorRoot: key
+    };
+}
+
 /* ------------------ MAIN LOGIC ------------------ */
 
 function fetchChord() {
     if (paused) return;
 
-    const data = generateChord();
-    if (!data) return;
+    const data = generateExercise();
+
+    if (!data) {
+        document.getElementById("chord").innerText =
+            "No exercises selected";
+
+        document.getElementById("inversion").innerText = "";
+
+        return;
+    }
 
     const chordEl = document.getElementById("chord");
-    chordEl.innerText = `${data.root}${data.quality}`;
-    chordEl.style.color = ROOT_COLORS[data.root] || "#000";
+
+    chordEl.innerText = data.display;
+    chordEl.style.color = ROOT_COLORS[data.colorRoot] || "#000";
 
     document.getElementById("inversion").innerText =
-        data.inversionLabel;
-
-    const img = document.getElementById("chordImage");
-    const revealLater = document.getElementById("revealLater").checked;
-
-    clearTimeout(revealTimer);
-
-    if (revealLater) {
-        img.src = "chords/empty.png";
-
-        revealTimer = setTimeout(() => {
-            if (!paused) {
-                img.src = `chords/${data.image}`;
-            }
-        }, intervalMs);
-    } else {
-        img.src = `chords/${data.image}`;
-    }
+        data.subtitle;
 }
 
 function scheduleNext() {
-    clearTimeout(timer);
+    clearInterval(timer);
 
-    timer = setTimeout(() => {
+    timer = setInterval(() => {
         fetchChord();
-        scheduleNext();
-    }, document.getElementById("revealLater").checked
-        ? intervalMs * 2
-        : intervalMs
-    );
+    }, intervalMs);
+}
+
+function getNextChord() {
+    if (paused) return;
+
+    fetchChord();
+    scheduleNext();
 }
 
 function togglePause() {
@@ -262,7 +414,7 @@ function togglePause() {
         paused ? "Continue" : "Pause";
 
     if (paused) {
-        clearTimeout(timer);
+        clearInterval(timer);
         clearTimeout(revealTimer);
     } else {
         scheduleNext();
@@ -279,6 +431,7 @@ toggleBtn.onclick = () => {
 };
 
 document.getElementById("pauseBtn").onclick = togglePause;
+document.getElementById("nextBtn").onclick = getNextChord;
 
 document.getElementById("setIntervalBtn").onclick = () => {
     const seconds = Number(document.getElementById("intervalInput").value);
@@ -286,7 +439,7 @@ document.getElementById("setIntervalBtn").onclick = () => {
 
     intervalMs = seconds * 1000;
 
-    clearTimeout(timer);
+    clearInterval(timer);
     clearTimeout(revealTimer);
 
     if (!paused) {
@@ -296,7 +449,7 @@ document.getElementById("setIntervalBtn").onclick = () => {
 
 /* ------------------ START ------------------ */
 
-preloadImages();
+// preloadImages();
 renderSelectors();
 fetchChord();
 scheduleNext();
