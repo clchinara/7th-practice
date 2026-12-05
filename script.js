@@ -369,8 +369,6 @@ function generateExercise() {
 /* ------------------ MAIN LOGIC ------------------ */
 
 function fetchChord() {
-    if (paused) return;
-
     const data = generateExercise();
 
     if (!data) {
@@ -400,10 +398,11 @@ function scheduleNext() {
 }
 
 function getNextChord() {
-    if (paused) return;
-
     fetchChord();
-    scheduleNext();
+
+    if (!paused) {
+        scheduleNext();
+    }
 }
 
 function togglePause() {
@@ -411,7 +410,7 @@ function togglePause() {
     document.body.classList.toggle("paused", paused);
 
     document.getElementById("pauseBtn").innerText =
-        paused ? "Continue" : "Pause";
+        paused ? "Resume timer" : "Pause timer";
 
     if (paused) {
         clearInterval(timer);
