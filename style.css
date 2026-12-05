@@ -16,6 +16,14 @@ body {
 }
 
 /* Main layout */
+.main {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .container {
     width: 100%;
     max-width: 1000px;
@@ -25,7 +33,7 @@ body {
 
 /* Chord prompt */
 #chord {
-    font-size: clamp(2.5rem, 6vw, 3.8rem);
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
     font-weight: 700;
     margin: 1rem 0 0.5rem;
     line-height: 1.1;
@@ -33,7 +41,7 @@ body {
 
 /* Inversion prompt */
 #inversion {
-    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
     font-weight: 600;
     font-style: italic;
     margin-top: 1rem;
