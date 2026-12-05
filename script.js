@@ -421,6 +421,16 @@ function togglePause() {
     }
 }
 
+function toggleAll(containerId, selectAllCheckbox) {
+    const checkboxes = document.querySelectorAll(
+        `#${containerId} input[type="checkbox"]`
+    );
+
+    checkboxes.forEach(cb => {
+        cb.checked = selectAllCheckbox.checked;
+    });
+}
+
 /* ------------------ UI EVENTS ------------------ */
 
 const sidebar = document.getElementById("sidebar");

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +14,13 @@
 <button id="sidebarToggle" class="sidebar-toggle">☰</button>
 
 <aside id="sidebar" class="sidebar closed">
+
     <h3>Roots</h3>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllRoots" checked
+            onchange="toggleAll('rootSelectors', this)">
+        All
+    </label>
     <div id="rootSelectors"></div>
 
     <h3>Qualities</h3>
@@ -22,13 +29,24 @@
     <h3>Inversions</h3>
     <div id="inversionSelectors"></div>
 
-
     <h3>Major ii–V–I</h3>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllMajor" checked
+            onchange="toggleAll('majorProgressionSelectors', this)">
+        All
+    </label>
     <div id="majorProgressionSelectors"></div>
 
     <h3>Minor ii–V–I</h3>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllMinor" checked
+            onchange="toggleAll('minorProgressionSelectors', this)">
+        All
+    </label>
     <div id="minorProgressionSelectors"></div>
+
 </aside>
+
 
 <main class="main">
     <div class="container">

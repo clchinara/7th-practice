@@ -31,6 +31,10 @@ body {
     padding: 1rem;
 }
 
+.select-all {
+    font-weight: 600;
+}
+
 /* Chord prompt */
 #chord {
     font-size: clamp(2.2rem, 6vw, 3.8rem);
