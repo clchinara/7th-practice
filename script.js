@@ -1,3 +1,4 @@
+
 let intervalMs = 5000;
 let paused = false;
 let timer = null;
@@ -7,16 +8,16 @@ let revealTimer = null;
 
 const ROOT_OPTIONS = [
     { label: "C", values: ["C"] },
-    { label: "C# / Db", values: ["C#", "Db"] },
+    { label: "C# / Db", values: ["C#", "Db"], flatValue: "Db" },
     { label: "D", values: ["D"] },
-    { label: "D# / Eb", values: ["D#", "Eb"] },
+    { label: "D# / Eb", values: ["D#", "Eb"], flatValue: "Eb" },
     { label: "E", values: ["E"] },
     { label: "F", values: ["F"] },
-    { label: "F# / Gb", values: ["F#", "Gb"] },
+    { label: "F# / Gb", values: ["F#", "Gb"], flatValue: "Gb" },
     { label: "G", values: ["G"] },
-    { label: "G# / Ab", values: ["G#", "Ab"] },
+    { label: "G# / Ab", values: ["G#", "Ab"], flatValue: "Ab" },
     { label: "A", values: ["A"] },
-    { label: "A# / Bb", values: ["A#", "Bb"] },
+    { label: "A# / Bb", values: ["A#", "Bb"], flatValue: "Bb" },
     { label: "B", values: ["B"] }
 ];
 
@@ -30,7 +31,7 @@ const INVERSION_OPTIONS = [
     { label: "root position (9th)", suffix: "root-9th" },
     { label: "1st inversion (9th)", suffix: "1st-9th" },
     { label: "2nd inversion (9th)", suffix: "2nd-9th" },
-    { label: "3rd inversion (9th)", suffix: "3rd-9th" },
+    { label: "3rd inversion (9th)", suffix: "3rd-9th" }
 ];
 
 /* ------------------ RENDER SELECTORS ------------------ */
@@ -103,9 +104,14 @@ function renderSelectors() {
 /* ------------------ READ SELECTIONS ------------------ */
 
 function getSelectedRoots() {
-    const checked = [...document.querySelectorAll("[data-root-group]:checked")];
-    return checked.flatMap(cb =>
-        ROOT_OPTIONS[cb.dataset.rootGroup].values
+    const checked = [
+        ...document.querySelectorAll("[data-root-group]:checked")
+    ];
+
+    // Return selected root groups rather than individual spellings.
+    // This keeps each pitch class equally likely.
+    return checked.map(cb =>
+        ROOT_OPTIONS[Number(cb.dataset.rootGroup)]
     );
 }
 
@@ -285,7 +291,17 @@ function generateChord() {
         return null;
     }
 
-    const root = choice(roots);
+    // Select a pitch class first.
+    const rootGroup = choice(roots);
+
+    // Then select its spelling based on the toggle.
+    const mixEnharmonics =
+        document.getElementById("mixEnharmonics").checked;
+
+    const root = mixEnharmonics
+        ? choice(rootGroup.values)
+        : (rootGroup.flatValue || rootGroup.values[0]);
+
     const quality = choice(qualities);
     const inversionSuffix = choice(inversions);
 
@@ -294,6 +310,7 @@ function generateChord() {
     );
 
     const normalizedRoot = normalizeRoot(root);
+
     const image =
         `${normalizedRoot}${quality}_${inversionSuffix}.png`;
 
@@ -317,8 +334,7 @@ function generateExercise() {
 
     const availableModes = [];
 
-    // Individual chord exercise is available
-    // only if all three selector categories have selections.
+    // Individual chord exercise
     if (roots.length && qualities.length && inversions.length) {
         availableModes.push("chord");
     }
@@ -337,7 +353,7 @@ function generateExercise() {
         return null;
     }
 
-    // First randomly select an exercise category.
+    // Randomly select an exercise category.
     const mode = choice(availableModes);
 
     // Individual chord
@@ -407,6 +423,7 @@ function getNextChord() {
 
 function togglePause() {
     paused = !paused;
+
     document.body.classList.toggle("paused", paused);
 
     document.getElementById("pauseBtn").innerText =
@@ -419,6 +436,8 @@ function togglePause() {
         scheduleNext();
     }
 }
+
+/* ------------------ SELECT ALL ------------------ */
 
 function toggleAll(containerId, selectAllCheckbox) {
     const checkboxes = document.querySelectorAll(
@@ -443,7 +462,10 @@ document.getElementById("pauseBtn").onclick = togglePause;
 document.getElementById("nextBtn").onclick = getNextChord;
 
 document.getElementById("setIntervalBtn").onclick = () => {
-    const seconds = Number(document.getElementById("intervalInput").value);
+    const seconds = Number(
+        document.getElementById("intervalInput").value
+    );
+
     if (!seconds || seconds <= 0) return;
 
     intervalMs = seconds * 1000;

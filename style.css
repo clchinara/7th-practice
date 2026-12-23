@@ -31,6 +31,14 @@ body {
     padding: 1rem;
 }
 
+.enharmonic-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
 .select-all {
     font-weight: 600;
 }

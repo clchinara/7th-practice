@@ -16,11 +16,18 @@
 <aside id="sidebar" class="sidebar closed">
 
     <h3>Roots</h3>
+
+    <label class="enharmonic-toggle">
+        <input type="checkbox" id="mixEnharmonics">
+            Mix enharmonic equivalents
+    </label>
+
     <label class="select-all">
         <input type="checkbox" id="selectAllRoots" checked
             onchange="toggleAll('rootSelectors', this)">
         All
     </label>
+    
     <div id="rootSelectors"></div>
 
     <h3>Qualities</h3>
