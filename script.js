@@ -34,12 +34,26 @@ const INVERSION_OPTIONS = [
     { label: "3rd inversion (9th)", suffix: "3rd-9th" }
 ];
 
+const ARPEGGIO_TYPE_OPTIONS = [
+    { label: "Normal", value: "normal" },
+    { label: "With approach note", value: "approach" },
+    { label: "With enclosure", value: "enclosure" }
+];
+
+const ARPEGGIO_DIRECTION_OPTIONS = [
+    { label: "Up", value: "up" },
+    { label: "Down", value: "down" }
+];
+
+
 /* ------------------ RENDER SELECTORS ------------------ */
 
 function renderSelectors() {
     const rootContainer = document.getElementById("rootSelectors");
     const qualityContainer = document.getElementById("qualitySelectors");
     const inversionContainer = document.getElementById("inversionSelectors");
+    const arpeggioTypeContainer = document.getElementById("arpeggioTypeSelectors");
+    const arpeggioDirectionContainer = document.getElementById("arpeggioDirectionSelectors");
 
     const majorContainer = document.getElementById("majorProgressionSelectors");
     const minorContainer = document.getElementById("minorProgressionSelectors");
@@ -99,6 +113,26 @@ function renderSelectors() {
             </label><br>
         `;
     });
+
+    ARPEGGIO_TYPE_OPTIONS.forEach(type => {
+        arpeggioTypeContainer.innerHTML += `
+            <label>
+                <input type="checkbox"
+                    data-arpeggio-type="${type.value}" checked>
+                ${type.label}
+            </label><br>
+        `;
+    });
+
+    ARPEGGIO_DIRECTION_OPTIONS.forEach(direction => {
+        arpeggioDirectionContainer.innerHTML += `
+            <label>
+                <input type="checkbox"
+                    data-arpeggio-direction="${direction.value}" checked>
+                ${direction.label}
+            </label><br>
+        `;
+    });
 }
 
 /* ------------------ READ SELECTIONS ------------------ */
@@ -128,6 +162,16 @@ function getSelectedInversions() {
 function getSelectedProgressionKeys(type) {
     return [...document.querySelectorAll(`[data-${type}-key]:checked`)]
         .map(cb => cb.dataset[`${type}Key`]);
+}
+
+function getSelectedArpeggioTypes() {
+    return [...document.querySelectorAll("[data-arpeggio-type]:checked")]
+        .map(cb => cb.dataset.arpeggioType);
+}
+
+function getSelectedArpeggioDirections() {
+    return [...document.querySelectorAll("[data-arpeggio-direction]:checked")]
+        .map(cb => cb.dataset.arpeggioDirection);
 }
 
 /* ------------------ DATA ------------------ */
@@ -322,6 +366,45 @@ function generateChord() {
     };
 }
 
+function generateArpeggioExercise() {
+    const roots = getSelectedRoots();
+    const qualities = getSelectedQualities();
+    const types = getSelectedArpeggioTypes();
+    const directions = getSelectedArpeggioDirections();
+
+    if (!roots.length || !qualities.length ||
+        !types.length || !directions.length) {
+        return null;
+    }
+
+    const rootGroup = choice(roots);
+
+    const mixEnharmonics =
+        document.getElementById("mixEnharmonics").checked;
+
+    const root = mixEnharmonics
+        ? choice(rootGroup.values)
+        : (rootGroup.flatValue || rootGroup.values[0]);
+
+    const quality = choice(qualities);
+    const type = choice(types);
+    const direction = choice(directions);
+
+    const typeLabel = ARPEGGIO_TYPE_OPTIONS.find(
+        option => option.value === type
+    ).label;
+
+    const directionLabel = ARPEGGIO_DIRECTION_OPTIONS.find(
+        option => option.value === direction
+    ).label;
+
+    return {
+        display: `${root}${quality}`,
+        subtitle: `RH Arpeggio · ${typeLabel} · ${directionLabel}`,
+        colorRoot: root
+    };
+}
+
 /* ------------------ EXERCISE GENERATION ------------------ */
 
 function generateExercise() {
@@ -331,6 +414,9 @@ function generateExercise() {
 
     const majorKeys = getSelectedProgressionKeys("major");
     const minorKeys = getSelectedProgressionKeys("minor");
+
+    const arpeggioTypes = getSelectedArpeggioTypes();
+    const arpeggioDirections = getSelectedArpeggioDirections();
 
     const availableModes = [];
 
@@ -349,6 +435,12 @@ function generateExercise() {
         availableModes.push("minor");
     }
 
+    // Right-hand arpeggio exercise
+    if (roots.length && qualities.length &&
+        arpeggioTypes.length && arpeggioDirections.length) {
+        availableModes.push("arpeggio");
+    }
+
     if (!availableModes.length) {
         return null;
     }
@@ -365,6 +457,11 @@ function generateExercise() {
             subtitle: data.inversionLabel,
             colorRoot: data.root
         };
+    }
+
+    // Right-hand arpeggio
+    if (mode === "arpeggio") {
+        return generateArpeggioExercise();
     }
 
     // Major or minor ii–V–I

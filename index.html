@@ -27,14 +27,42 @@
             onchange="toggleAll('rootSelectors', this)">
         All
     </label>
-    
+
     <div id="rootSelectors"></div>
 
     <h3>Qualities</h3>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllQualities" checked
+            onchange="toggleAll('qualitySelectors', this)">
+        All
+    </label>
     <div id="qualitySelectors"></div>
 
     <h3>Inversions</h3>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllInversions"
+            onchange="toggleAll('inversionSelectors', this)">
+        All
+    </label>
     <div id="inversionSelectors"></div>
+
+    <h3>RH Arpeggio</h3>
+
+    <h4>Arpeggio Type</h4>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllArpeggioTypes" checked
+            onchange="toggleAll('arpeggioTypeSelectors', this)">
+        All
+    </label>
+    <div id="arpeggioTypeSelectors"></div>
+
+    <h4>Arpeggio Direction</h4>
+    <label class="select-all">
+        <input type="checkbox" id="selectAllArpeggioDirections" checked
+            onchange="toggleAll('arpeggioDirectionSelectors', this)">
+        All
+    </label>
+    <div id="arpeggioDirectionSelectors"></div>
 
     <h3>Major ii–V–I</h3>
     <label class="select-all">
