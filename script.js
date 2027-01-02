@@ -400,7 +400,7 @@ function generateArpeggioExercise() {
 
     return {
         display: `${root}${quality}`,
-        subtitle: `RH Arpeggio · ${typeLabel} · ${directionLabel}`,
+        subtitle: `RH Arpeggio · ${directionLabel} · ${typeLabel}`,
         colorRoot: root
     };
 }
